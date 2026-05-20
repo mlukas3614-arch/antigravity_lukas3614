@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaysAI V3.1 Prompt Studio & Style Balance Engine</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           1. DESIGN SYSTEM & VARIABLE DEFINITIONS
+           ========================================================================== */
+        :root {
+            /* Color Palette */
+            --bg-base: #080a11;
+            --bg-surface: rgba(18, 22, 38, 0.55);
+            --bg-surface-opaque: #101424;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(99, 102, 241, 0.2);
+            
+            /* Text Colors */
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            /* Neon Accent Colors */
+            --accent-primary: #6366f1; /* Indigo */
+            --accent-primary-glow: rgba(99, 102, 241, 0.4);
+            
+            --accent-cyan: #06b6d4; /* Clear / Water */
+            --accent-gold: #fbbf24; /* Metal Nib / Pencil */
+            --accent-amber: #f97316; /* Oil / Pastel */
+            --accent-emerald: #10b981; /* Husky / Color Pencil */
+            --accent-rose: #ec4899; /* Beauty / Kawaii */
+            --accent-purple: #a855f7; /* Metallic Water / Calm */
+            
+            /* Transitions */
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================================
+           2. GLOBAL RESET & BASE STYLES
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.04) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(8, 10, 17, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ==========================================================================
+           3. PREMIUM GLASSMORPHIC CONTAINERS & LAYOUT
+           ========================================================================== */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        .glass-panel {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+            transition: var(--transition-smooth);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 15px 45px -8px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Header Style */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 20%, #818cf8 60%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            position: relative;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+            max-width: 850px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* 2 Column Main Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1.15fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .section-title i {
+            color: var(--accent-primary);
+            text-shadow: 0 0 10px var(--accent-primary-glow);
+        }
+
+        .panel-content {
+            padding: 1.75rem;
+        }
+
+        /* ==========================================================================
+           4. COMPONENTS: MULTI-ENVIRONMENT MODEL SETUP CARDS
+           ========================================================================== */
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .model-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .model-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 80px;
+        }
+
+        .model-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: transparent;
+            transition: var(--transition-smooth);
+        }
+
+        .model-card-check {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: var(--transition-smooth);
+        }
+
+        .model-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-1px);
+        }
+
+        .model-card.active {
+            background: rgba(99, 102, 241, 0.05);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+        }
+
+        .model-card.active::before {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+        }
+
+        .model-card.active .model-card-check {
+            opacity: 1;
+            transform: scale(1);
+            color: var(--text-primary);
+        }
+
+        .model-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .model-tag {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            line-height: 1.25;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Model Accents */
+        .model-card[data-model="clear"].active { border-color: var(--accent-cyan); }
+        .model-card[data-model="clear"].active::before { background: var(--accent-cyan); }
+        .model-card[data-model="husky"].active { border-color: var(--accent-emerald); }
+        .model-card[data-model="husky"].active::before { background: var(--accent-emerald); }
+        .model-card[data-model="beauty"].active { border-color: var(--accent-rose); }
+        .model-card[data-model="beauty"].active::before { background: var(--accent-rose); }
+        .model-card[data-model="cool"].active { border-color: #818cf8; }
+        .model-card[data-model="cool"].active::before { background: #818cf8; }
+        .model-card[data-model="brilliant"].active { border-color: var(--accent-amber); }
+        .model-card[data-model="brilliant"].active::before { background: var(--accent-amber); }
+        .model-card[data-model="calm"].active { border-color: var(--accent-purple); }
+        .model-card[data-model="calm"].active::before { background: var(--accent-purple); }
+        .model-card[data-model="kawaii"].active { border-color: #f472b6; }
+        .model-card[data-model="kawaii"].active::before { background: #f472b6; }
+        .model-card[data-model="default_v3"].active { border-color: #94a3b8; }
+        .model-card[data-model="default_v3"].active::before { background: #94a3b8; }
+
+        /* Inline Parameter Settings (Expanded smoothly when active) */
+        .inline-params {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0;
+            background: rgba(8, 10, 17, 0.3);
+            border-radius: 8px;
+            padding: 0;
+            border: 1px solid transparent;
+        }
+
+        .model-card.active .inline-params {
+            max-height: 140px;
+            margin-top: 0.75rem;
+            padding: 0.75rem 0.6rem;
+            border-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .inline-param-row {
+            display: flex;
+            align-items: center;
+            font-size: 0.7rem;
+            gap: 0.5rem;
+        }
+
+        .inline-param-row label {
+            width: 75px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .inline-slider {
+            -webkit-appearance: none;
+            flex-grow: 1;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .inline-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 4px var(--accent-cyan);
+        }
+
+        .inline-val {
+            font-family: 'Fira Code', monospace;
+            width: 32px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Quick Environment Synchronization Panels */
+        .quick-sync-panel {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 0.85rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quick-sync-title {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .quick-sync-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .sync-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.7rem;
+            color: #c7d2fe;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        .sync-btn:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.3);
+            color: white;
+        }
+
+        /* ==========================================================================
+           5. COMPONENTS: CHARA-SYNC TOGGLE
+           ========================================================================== */
+        .chara-sync-wrapper {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .chara-sync-info {
+            max-width: 70%;
+        }
+
+        .chara-sync-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chara-sync-title i {
+            color: var(--accent-rose);
+        }
+
+        .chara-sync-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            line-height: 1.4;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 56px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 34px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-primary);
+            transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-rose);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+            background-color: white;
+        }
+
+        .sync-active-indicator {
+            position: absolute;
+            top: 6px;
+            right: 75px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-rose);
+            opacity: 0;
+            transform: translateX(10px);
+            transition: var(--transition-smooth);
+            pointer-events: none;
+        }
+
+        input:checked ~ .sync-active-indicator {
+            opacity: 1;
+            transform: translateX(0);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* ==========================================================================
+           6. COMPONENTS: ANALOGUE ART STYLES CARDS
+           ========================================================================== */
+        .style-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 480px) {
+            .style-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .style-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            min-height: 110px;
+        }
+
+        .style-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+            opacity: 0.15;
+            transition: var(--transition-smooth);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .style-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .style-card.active {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px -5px var(--accent-color-glow);
+        }
+
+        .style-card.active::after {
+            opacity: 0.4;
+            transform: scale(1.5);
+        }
+
+        .style-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .style-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            transition: var(--transition-smooth);
+        }
+
+        .style-card.active .style-icon {
+            background: var(--accent-color);
+            color: var(--bg-base);
+            box-shadow: 0 0 10px var(--accent-color-glow);
+        }
+
+        .style-card-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .style-card-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        .style-card[data-style="watercolor"] { --accent-color: var(--accent-cyan); --accent-color-glow: rgba(6, 182, 212, 0.3); }
+        .style-card[data-style="metal_nib"] { --accent-color: var(--accent-gold); --accent-color-glow: rgba(251, 191, 36, 0.3); }
+        .style-card[data-style="charcoal"] { --accent-color: #9ca3af; --accent-color-glow: rgba(156, 163, 175, 0.3); }
+        .style-card[data-style="oil_knife"] { --accent-color: var(--accent-amber); --accent-color-glow: rgba(249, 115, 22, 0.3); }
+        .style-card[data-style="metallic_water"] { --accent-color: #a855f7; --accent-color-glow: rgba(168, 85, 247, 0.3); }
+        .style-card[data-style="pencil"] { --accent-color: #f59e0b; --accent-color-glow: rgba(245, 158, 11, 0.3); }
+        .style-card[data-style="color_pencil"] { --accent-color: var(--accent-emerald); --accent-color-glow: rgba(16, 185, 129, 0.3); }
+        .style-card[data-style="pastel"] { --accent-color: var(--accent-rose); --accent-color-glow: rgba(236, 72, 153, 0.3); }
+
+        /* ==========================================================================
+           7. COMPONENTS: RIGHT PANEL (PARAMETERS SUMMARY & PROMPTS)
+           ========================================================================== */
+        .parameter-section {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .parameter-section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #a5b4fc;
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .env-dashboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: rgba(8, 10, 17, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 0.75rem;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .env-dashboard-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            padding: 0.35rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .env-row-model {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .env-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .env-row-vals {
+            font-family: 'Fira Code', monospace;
+            color: #818cf8;
+        }
+
+        /* Prompt Box area */
+        .prompt-output-container {
+            position: relative;
+            margin-bottom: 1.75rem;
+        }
+
+        .prompt-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .prompt-box {
+            font-family: 'Fira Code', monospace;
+            background: rgba(8, 10, 17, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-size: 0.81rem;
+            color: #a5b4fc;
+            line-height: 1.5;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            word-break: break-all;
+            transition: var(--transition-smooth);
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .prompt-box:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #4f46e5 100%);
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: var(--transition-smooth);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+        }
+
+        .copy-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* ==========================================================================
+           8. COMPONENTS: FREQUENCY & CRITICAL ANALYSIS METERS
+           ========================================================================== */
+        .analysis-section {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .analysis-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .analysis-title i {
+            color: var(--accent-cyan);
+        }
+
+        .metrics-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .metric-bar-bg {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(90deg, var(--bar-color-start), var(--bar-color-end));
+            box-shadow: 0 0 8px var(--bar-glow-color);
+        }
+
+        /* Metric Accents */
+        .metric-item[data-band="low"] { --bar-color-start: #3b82f6; --bar-color-end: #60a5fa; --bar-glow-color: rgba(59, 130, 246, 0.3); }
+        .metric-item[data-band="meso"] { --bar-color-start: #10b981; --bar-color-end: #34d399; --bar-glow-color: rgba(16, 185, 129, 0.3); }
+        .metric-item[data-band="high"] { --bar-color-start: #f59e0b; --bar-color-end: #fbbf24; --bar-glow-color: rgba(245, 158, 11, 0.3); }
+        .metric-item[data-band="particle"] { --bar-color-start: #ec4899; --bar-color-end: #f472b6; --bar-glow-color: rgba(236, 72, 153, 0.3); }
+        .metric-item[data-band="chara"] { --bar-color-start: #a855f7; --bar-color-end: #c084fc; --bar-glow-color: rgba(168, 85, 247, 0.3); }
+
+        /* ==========================================================================
+           9. COMPONENTS: DETAILED TOKEN INSPECTOR & SLIDERS
+           ========================================================================== */
+        .inspector-panel {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 0.5rem;
+            background: rgba(8, 10, 17, 0.2);
+        }
+
+        .token-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            gap: 1rem;
+        }
+
+        .token-row:last-child {
+            border-bottom: none;
+        }
+
+        .token-info {
+            width: 40%;
+            min-width: 140px;
+        }
+
+        .token-name {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            word-break: break-all;
+        }
+
+        .token-desc {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .token-slider-wrapper {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .token-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .token-slider:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .token-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(99, 102, 241, 0.8);
+            transition: var(--transition-fast);
+        }
+
+        .token-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        .token-val {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            width: 40px;
+            text-align: right;
+        }
+
+        .token-diff {
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 45px;
+            text-align: right;
+            padding: 0.1rem 0.25rem;
+            border-radius: 4px;
+        }
+
+        .token-diff.plus { color: #f87171; background: rgba(248, 113, 113, 0.1); }
+        .token-diff.minus { color: #34d399; background: rgba(52, 211, 153, 0.1); }
+        .token-diff.neutral { color: var(--text-muted); background: transparent; }
+
+        /* ==========================================================================
+           10. DECORATIONS, ALERTS AND SPARK ANIMATION CANVAS
+           ========================================================================== */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(16, 20, 36, 0.95);
+            border: 1px solid var(--accent-emerald);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            color: #d1fae5;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 10px rgba(16, 185, 129, 0.2);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+        }
+
+        .toast-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-notification i {
+            color: var(--accent-emerald);
+        }
+
+        .explanation-alert {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 0.8rem;
+            color: #c7d2fe;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .explanation-alert i {
+            font-size: 1.1rem;
+            color: #818cf8;
+            margin-top: 0.1rem;
+        }
+
+        .desc-text-area {
+            line-height: 1.45;
+        }
+
+        .desc-text-area strong {
+            color: white;
+            font-weight: 600;
+        }
+
+        .title-badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .cross-safe-indicator {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            color: #e9d5ff;
+            text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+            animation: pulse-border 2.5s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(6, 182, 212, 0.4); box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+            50% { border-color: rgba(168, 85, 247, 0.6); box-shadow: 0 0 16px rgba(168, 85, 247, 0.4); }
+            100% { border-color: rgba(6, 182, 212, 0.4); box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Application Header -->
+        <header>
+            <h1>DaysAI V3.1 Prompt Studio <span style="font-size: 1.5rem; font-weight: 300; color: var(--text-secondary);">|</span> Style Balance Engine</h1>
+            <p>アナログ画風の精緻な質感の保護、及び「うちの子設定」有無による生成差異の極小化に特化した、インテリジェントなネガティブプロンプト設計システム。<br>
+            モデルごとに<strong>個別のパラメータ（美的スコープ/ステップ数/CFG）を設定したマルチ環境</strong>を構築し、それらを安全に共用できる共通の最適ウェイト値を自動算出します。</p>
+        </header>
+
+        <!-- Main 2-Column Application Layout -->
+        <main class="main-grid">
+            
+            <!-- LEFT PANEL: Controls, Model selection, Chara-Sync & Styles -->
+            <section class="glass-panel">
+                <div class="panel-content">
+                    
+                    <!-- 1. Model Selection (With Inline Parameters) -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>DaysAI V3.1 Models & Parameters</span>
+                        <span class="title-badge">個別環境設定</span>
+                    </div>
+
+                    <!-- Quick Environment Sync Panel -->
+                    <div class="quick-sync-panel">
+                        <div class="quick-sync-title">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>パラメータ一括同期ショートカット</span>
+                        </div>
+                        <div class="quick-sync-buttons">
+                            <button class="sync-btn" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%); border-color: rgba(168, 85, 247, 0.4); color: #e9d5ff;" onclick="syncSixModelsCrossEnvironment()">
+                                <i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 3px;"></i> 6モデル複合環境一括適用 (Basic/Cool/Clear:103 & Beauty/Calm/Brilliant:100)
+                            </button>
+                            <button class="sync-btn" onclick="syncActiveModelsParams(103, 30, 6.0)">Basic等向け (103 / 30 / 6.0) 同期</button>
+                            <button class="sync-btn" onclick="syncActiveModelsParams(100, 30, 6.0)">Beauty等向け (100 / 30 / 6.0) 同期</button>
+                            <button class="sync-btn" onclick="resetActiveModelsToDefault()">各モデルデフォルト値へ復元</button>
+                        </div>
+                    </div>
+
+                    <div class="model-grid" id="model-selector-grid">
+                        <!-- Card 0: Default (V3) -->
+                        <div class="model-card" data-model="default_v3">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Default (V3)</div>
+                            <div class="model-tag">DaysAI V3 標準 (80/30/7.0)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="80" onclick="event.stopPropagation();">
+                                    <span class="inline-val">80</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="30" onclick="event.stopPropagation();">
+                                    <span class="inline-val">30</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="7.0" onclick="event.stopPropagation();">
+                                    <span class="inline-val">7.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 1: Basic -->
+                        <div class="model-card active" data-model="basic">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Basic</div>
+                            <div class="model-tag">V3.1 基準モデル (103/30/6.0)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="103" onclick="event.stopPropagation();">
+                                    <span class="inline-val">103</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="30" onclick="event.stopPropagation();">
+                                    <span class="inline-val">30</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="6.0" onclick="event.stopPropagation();">
+                                    <span class="inline-val">6.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Clear -->
+                        <div class="model-card" data-model="clear">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Clear</div>
+                            <div class="model-tag">透明感・水彩調 (110/28/5.5)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="110" onclick="event.stopPropagation();">
+                                    <span class="inline-val">110</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="28" onclick="event.stopPropagation();">
+                                    <span class="inline-val">28</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="5.5" onclick="event.stopPropagation();">
+                                    <span class="inline-val">5.5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Cool -->
+                        <div class="model-card" data-model="cool">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Cool</div>
+                            <div class="model-tag">シャープ・劇的影 (105/35/6.5)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="105" onclick="event.stopPropagation();">
+                                    <span class="inline-val">105</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="35" onclick="event.stopPropagation();">
+                                    <span class="inline-val">35</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="6.5" onclick="event.stopPropagation();">
+                                    <span class="inline-val">6.5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Husky -->
+                        <div class="model-card" data-model="husky">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Husky</div>
+                            <div class="model-tag">渋い質感・厚塗り (98/32/5.0)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="98" onclick="event.stopPropagation();">
+                                    <span class="inline-val">98</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="32" onclick="event.stopPropagation();">
+                                    <span class="inline-val">32</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="5.0" onclick="event.stopPropagation();">
+                                    <span class="inline-val">5.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Beauty -->
+                        <div class="model-card" data-model="beauty">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Beauty</div>
+                            <div class="model-tag">美麗高密度ディテール (115/35/7.0)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="115" onclick="event.stopPropagation();">
+                                    <span class="inline-val">115</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="35" onclick="event.stopPropagation();">
+                                    <span class="inline-val">35</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="7.0" onclick="event.stopPropagation();">
+                                    <span class="inline-val">7.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 6: Brilliant -->
+                        <div class="model-card" data-model="brilliant">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Brilliant</div>
+                            <div class="model-tag">彩度重視・華やか (108/30/6.0)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="108" onclick="event.stopPropagation();">
+                                    <span class="inline-val">108</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="30" onclick="event.stopPropagation();">
+                                    <span class="inline-val">30</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="6.0" onclick="event.stopPropagation();">
+                                    <span class="inline-val">6.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 7: Calm -->
+                        <div class="model-card" data-model="calm">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Calm</div>
+                            <div class="model-tag">静謐・スタイリッシュ (100/28/5.5)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="100" onclick="event.stopPropagation();">
+                                    <span class="inline-val">100</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="28" onclick="event.stopPropagation();">
+                                    <span class="inline-val">28</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="5.5" onclick="event.stopPropagation();">
+                                    <span class="inline-val">5.5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 8: Kawaii -->
+                        <div class="model-card" data-model="kawaii">
+                            <i class="fa-solid fa-square-check model-card-check"></i>
+                            <div class="model-name">Kawaii</div>
+                            <div class="model-tag">ポップ・極キュート (105/32/6.5)</div>
+                            <div class="inline-params">
+                                <div class="inline-param-row">
+                                    <label>Aesthetic Scope</label>
+                                    <input type="range" class="inline-slider" data-param="scope" min="80" max="130" value="105" onclick="event.stopPropagation();">
+                                    <span class="inline-val">105</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>Sampling Steps</label>
+                                    <input type="range" class="inline-slider" data-param="steps" min="15" max="50" value="32" onclick="event.stopPropagation();">
+                                    <span class="inline-val">32</span>
+                                </div>
+                                <div class="inline-param-row">
+                                    <label>CFG Scale</label>
+                                    <input type="range" class="inline-slider" data-param="cfg" min="3.0" max="10.0" step="0.1" value="6.5" onclick="event.stopPropagation();">
+                                    <span class="inline-val">6.5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Chara-Sync Mode Switch -->
+                    <div class="chara-sync-wrapper">
+                        <div class="chara-sync-info">
+                            <div class="chara-sync-title">
+                                <i class="fa-solid fa-heart"></i>
+                                <span>「うちの子設定」あり条件の補正</span>
+                            </div>
+                            <div class="chara-sync-desc">
+                                キャラクター固執によるポーズの硬直・日の丸構図・アニメラジカルなテンプレ顔化を防ぐネガティブ補正を動的に付与し、非設定時の絵柄に極限まで同期させます。
+                            </div>
+                        </div>
+                        <div style="position: relative;">
+                            <label class="switch">
+                                <input type="checkbox" id="chara-sync-toggle" checked>
+                                <span class="slider"></span>
+                                <span class="sync-active-indicator">SYNCING</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3. Analogue Art Styles Presets -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-palette"></i>
+                        <span>Analogue Art Styles</span>
+                        <span class="title-badge">画風ヒューリスティック</span>
+                    </div>
+                    <div class="style-grid" id="style-selector-grid">
+                        <div class="style-card active" data-style="watercolor">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-droplet"></i></div>
+                                <span class="style-card-title">透明水彩</span>
+                            </div>
+                            <div class="style-card-desc">Wet-on-wetトーン調。にじみや絵の具の沈殿によるグラニュレーションを保護。</div>
+                        </div>
+                        <div class="style-card" data-style="metal_nib">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                                <span class="style-card-title">メタルニブ</span>
+                            </div>
+                            <div class="style-card-desc">クロスハッチトーン調。極細ペンの精緻なハッチング線とディテールを維持。</div>
+                        </div>
+                        <div class="style-card" data-style="charcoal">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-paint-brush"></i></div>
+                                <span class="style-card-title">木炭</span>
+                            </div>
+                            <div class="style-card-desc">スマッジング（ぼかし）調。硬い輪郭を排し、トーン重視 of 表現を極大化。</div>
+                        </div>
+                        <div class="style-card" data-style="oil_knife">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-palette"></i></div>
+                                <span class="style-card-title">油彩</span>
+                            </div>
+                            <div class="style-card-desc">ナイフペイント調。絵の具の厚塗マチエールを残し、エッジのみ鋭敏化。</div>
+                        </div>
+                        <div class="style-card" data-style="metallic_water">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <span class="style-card-title">メタリック水彩</span>
+                            </div>
+                            <div class="style-card-desc">パール光沢塗調。雲母やラメの輝度・粒子感と流体混色のニュアンスを担保。</div>
+                        </div>
+                        <div class="style-card" data-style="pencil">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-pencil"></i></div>
+                                <span class="style-card-title">鉛筆</span>
+                            </div>
+                            <div class="style-card-desc">クロスハッチトーン調。芯の硬さによる繊細な擦れと紙肌のテクスチャを抽出。</div>
+                        </div>
+                        <div class="style-card" data-style="color_pencil">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-pencil-ruler"></i></div>
+                                <span class="style-card-title">色鉛筆</span>
+                            </div>
+                            <div class="style-card-desc">グレーズ塗り調。擦れと幾重にも重ね塗りした透明度の高い色彩を両立。</div>
+                        </div>
+                        <div class="style-card" data-style="pastel">
+                            <div class="style-header">
+                                <div class="style-icon"><i class="fa-solid fa-cloud"></i></div>
+                                <span class="style-card-title">パステル</span>
+                            </div>
+                            <div class="style-card-desc">グリザイユ塗調。不透明粉末による重厚な明暗トーンと、特有の肌目を表現。</div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Generation, Dynamic Output, Analyzers & Token Inspectors -->
+            <section class="glass-panel">
+                <div class="panel-content">
+                    
+                    <!-- 1. Active Parameter Environments Dashboard -->
+                    <div class="parameter-section">
+                        <div class="parameter-section-title">
+                            <span>Active Parameter Environments</span>
+                            <span class="title-badge cross-safe-indicator" id="recommended-param-badge">
+                                <i class="fa-solid fa-shield-halved"></i> CROSS-SAFE ACTIVE
+                            </span>
+                        </div>
+                        
+                        <!-- List of active environments formatted cleanly -->
+                        <div class="env-dashboard-list" id="active-env-list-container">
+                            <!-- JS will inject active environments here -->
+                        </div>
+                    </div>
+
+                    <!-- Explanatory dynamic alert -->
+                    <div class="explanation-alert">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div class="desc-text-area" id="heuristic-desc-text">
+                            <strong>透明水彩 (Wet-on-wet)</strong> 挙動ヒューリスティック: 
+                            水の『にじみ』と絵の具の沈殿による『グラニュレーション（粒状感）』が命。流体均一化と粒子均等化のネガティブを大幅に弱め、にじみやざらつきを保護します。
+                        </div>
+                    </div>
+
+                    <!-- 2. Dynamic Output Box -->
+                    <div class="prompt-output-container">
+                        <div class="prompt-header-bar">
+                            <span>OPTIMIZED NEGATIVE PROMPT (環境依存加重調整済み)</span>
+                            <button class="copy-btn" id="btn-copy-prompt">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy to Clipboard</span>
+                            </button>
+                        </div>
+                        <div class="prompt-box" id="output-prompt-box">
+                            <!-- JS will inject the optimized negative prompt dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- 3. Frequency & Critical Analysis Meters -->
+                    <div class="analysis-section">
+                        <div class="analysis-title">
+                            <i class="fa-solid fa-chart-simple"></i>
+                            <span>Aesthetic Frequency & Balance Analysis</span>
+                            <span class="title-badge" style="background:rgba(6,182,212,0.15); color:var(--accent-cyan); border-color:rgba(6,182,212,0.2)">周波数分析</span>
+                        </div>
+                        <div class="metrics-list">
+                            <!-- Low frequency -->
+                            <div class="metric-item" data-band="low">
+                                <div class="metric-header">
+                                    <span class="metric-label">低周波構造抑制 (構図の歪み・大スケール多様体平滑化の回避)</span>
+                                    <span class="metric-value" id="metric-val-low">93%</span>
+                                </div>
+                                <div class="metric-bar-bg">
+                                    <div class="metric-bar-fill" id="metric-bar-low" style="width: 93%;"></div>
+                                </div>
+                            </div>
+                            <!-- Meso frequency -->
+                            <div class="metric-item" data-band="meso">
+                                <div class="metric-header">
+                                    <span class="metric-label">中周波構造抑制 (中サイズ境界の硬直化・均一化の緩和)</span>
+                                    <span class="metric-value" id="metric-val-meso">91%</span>
+                                </div>
+                                <div class="metric-bar-bg">
+                                    <div class="metric-bar-fill" id="metric-bar-meso" style="width: 91%;"></div>
+                                </div>
+                            </div>
+                            <!-- High frequency -->
+                            <div class="metric-item" data-band="high">
+                                <div class="metric-header">
+                                    <span class="metric-label">高周波構造抑制 (微細線の過剰自己主張・形状分節化の抑制)</span>
+                                    <span class="metric-value" id="metric-val-high">87%</span>
+                                </div>
+                                <div class="metric-bar-bg">
+                                    <div class="metric-bar-fill" id="metric-bar-high" style="width: 87%;"></div>
+                                </div>
+                            </div>
+                            <!-- Particulate & Fluid -->
+                            <div class="metric-item" data-band="particle">
+                                <div class="metric-header">
+                                    <span class="metric-label">物理テクスチャ保護度 (粒子・流体のランダムざらつき保護)</span>
+                                    <span class="metric-value" id="metric-val-particle">45%</span>
+                                </div>
+                                <div class="metric-bar-bg">
+                                    <div class="metric-bar-fill" id="metric-bar-particle" style="width: 45%;"></div>
+                                </div>
+                            </div>
+                            <!-- Character Templates -->
+                            <div class="metric-item" data-band="chara">
+                                <div class="metric-header">
+                                    <span class="metric-label">キャラクター固執相殺 (うちの子設定のテンプレート化抑制)</span>
+                                    <span class="metric-value" id="metric-val-chara">99%</span>
+                                </div>
+                                <div class="metric-bar-bg">
+                                    <div class="metric-bar-fill" id="metric-bar-chara" style="width: 99%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Detailed Token Weights & Sliders -->
+                    <div class="section-title">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Token Weights Adjuster</span>
+                        <span class="title-badge" style="background:rgba(251,191,36,0.15); color:var(--accent-gold); border-color:rgba(251,191,36,0.2)">個別強度調整</span>
+                    </div>
+                    <div class="inspector-panel" id="token-inspector-container">
+                        <!-- JS will inject token rows here -->
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Copied Toast Notification -->
+    <div class="toast-notification" id="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Negative prompt copied to clipboard!</span>
+    </div>
+
+    <!-- ==========================================================================
+       11. JAVASCRIPT: APPLICATION STATE & CORE CALCULATOR ENGINE
+       ========================================================================== -->
+    <script>
+        // --- 11.1 PRESETS AND DATA STRUCTURE ---
+        
+        // DaysAI V3.1 default model parameters (Integrating Calm & Kawaii)
+        const MODELS = {
+            default_v3: { name: "Default (V3)", aestheticScope: 80, steps: 30, cfg: 7.0, color: "#94a3b8" },
+            basic: { name: "Basic (V3.1)", aestheticScope: 103, steps: 30, cfg: 6.0, color: "#6366f1" },
+            clear: { name: "Clear (V3.1)", aestheticScope: 110, steps: 28, cfg: 5.5, color: "#06b6d4" },
+            cool: { name: "Cool (V3.1)", aestheticScope: 105, steps: 35, cfg: 6.5, color: "#818cf8" },
+            husky: { name: "Husky (V3.1)", aestheticScope: 98, steps: 32, cfg: 5.0, color: "#10b981" },
+            beauty: { name: "Beauty (V3.1)", aestheticScope: 115, steps: 35, cfg: 7.0, color: "#ec4899" },
+            brilliant: { name: "Brilliant (V3.1)", aestheticScope: 108, steps: 30, cfg: 6.0, color: "#f97316" },
+            calm: { name: "Calm (V3.1)", aestheticScope: 100, steps: 28, cfg: 5.5, color: "#a855f7" },
+            kawaii: { name: "Kawaii (V3.1)", aestheticScope: 105, steps: 32, cfg: 6.5, color: "#f472b6" }
+        };
+
+        // Art Style Master Database
+        const STYLE_MATRIX = {
+            watercolor: {
+                name: "透明水彩 (Wet-on-wet)",
+                desc: "水の『にじみ』と絵の具の沈殿による『グラニュレーション（粒状感）』が命。流体均一化と粒子均等化のネガティブを大幅に弱め、にじみやざらつきを保護します。",
+                weights: {
+                    radial_composition: 0.92, main_figure_centering: 0.93, large_scale_manifold: 0.94,
+                    persona_template: 0.93, meso_scale_uniformity: 0.99, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.90, sectional_line_trace: 0.85, line_based_shape: 0.80,
+                    fine_scale_shape: 0.88, particulate_over_equalization: 0.60, fluid_over_mixing: 0.50,
+                    persona_driven: 0.93, pixel_level_discretization: 0.95
+                }
+            },
+            metal_nib: {
+                name: "メタルニブ (クロスハッチ)",
+                desc: "極細の金属ペンによる精緻なハッチング線。線画への依存度が高いため、線画抑制ネガティブを大幅に弱め、細部がボヤけるのを防ぎます。",
+                weights: {
+                    radial_composition: 0.90, main_figure_centering: 0.91, large_scale_manifold: 0.94,
+                    persona_template: 0.95, meso_scale_uniformity: 0.85, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.96, sectional_line_trace: 0.70, line_based_shape: 0.65,
+                    fine_scale_shape: 0.94, particulate_over_equalization: 0.95, fluid_over_mixing: 0.95,
+                    persona_driven: 0.93, pixel_level_discretization: 0.94
+                }
+            },
+            charcoal: {
+                name: "木炭 (スマッジング)",
+                desc: "擦筆や指で『ぼかした』柔らかいトーン。線画を強く抑制し、トーン（面）による立体表現へとモデルを強力に誘導します。",
+                weights: {
+                    radial_composition: 0.95, main_figure_centering: 0.94, large_scale_manifold: 0.92,
+                    persona_template: 0.90, meso_scale_uniformity: 0.98, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.80, sectional_line_trace: 0.92, line_based_shape: 0.94,
+                    fine_scale_shape: 0.85, particulate_over_equalization: 0.85, fluid_over_mixing: 0.90,
+                    persona_driven: 0.93, pixel_level_discretization: 0.96
+                }
+            },
+            oil_knife: {
+                name: "油彩 (ナイフペイント)",
+                desc: "重厚なマチエールとシャープなナイフのエッジ。粒子の過度な平滑化を抑えつつ、ナイフによる鋭いエッジ（高周波構造）を際立たせます。",
+                weights: {
+                    radial_composition: 0.92, main_figure_centering: 0.93, large_scale_manifold: 0.95,
+                    persona_template: 0.94, meso_scale_uniformity: 0.90, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.95, sectional_line_trace: 0.95, line_based_shape: 0.96,
+                    fine_scale_shape: 0.92, particulate_over_equalization: 0.70, fluid_over_mixing: 0.75,
+                    persona_driven: 0.93, pixel_level_discretization: 0.95
+                }
+            },
+            metallic_water: {
+                name: "メタリック水彩 (パール光沢)",
+                desc: "雲母粉やパール顔料が光を反射する特殊な塗面。光沢の反射粒子感を保護するため、粒子の均等化ネガティブを適度に弱めます。",
+                weights: {
+                    radial_composition: 0.92, main_figure_centering: 0.93, large_scale_manifold: 0.93,
+                    persona_template: 0.93, meso_scale_uniformity: 0.95, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.92, sectional_line_trace: 0.88, line_based_shape: 0.85,
+                    fine_scale_shape: 0.90, particulate_over_equalization: 0.65, fluid_over_mixing: 0.55,
+                    persona_driven: 0.93, pixel_level_discretization: 0.92
+                }
+            },
+            pencil: {
+                name: "鉛筆 (クロスハッチ)",
+                desc: "黒鉛芯 of 硬さと紙の凹凸が織りなす繊細なタッチ。メタルニブよりは柔らかい線画特性に合わせ、線画と粒子の抑制を絶妙にバランスさせます。",
+                weights: {
+                    radial_composition: 0.90, main_figure_centering: 0.91, large_scale_manifold: 0.94,
+                    persona_template: 0.95, meso_scale_uniformity: 0.88, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.94, sectional_line_trace: 0.75, line_based_shape: 0.70,
+                    fine_scale_shape: 0.92, particulate_over_equalization: 0.90, fluid_over_mixing: 0.95,
+                    persona_driven: 0.93, pixel_level_discretization: 0.95
+                }
+            },
+            color_pencil: {
+                name: "色鉛筆 (グレーズ塗り)",
+                desc: "幾重にも重ね塗りされた半透明の色彩と、紙肌のざらつき。中間スケールの均一化を抑え、色鉛筆特有の擦れと重なり（グレーズ）を美しく残します。",
+                weights: {
+                    radial_composition: 0.92, main_figure_centering: 0.93, large_scale_manifold: 0.94,
+                    persona_template: 0.93, meso_scale_uniformity: 0.92, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.91, sectional_line_trace: 0.85, line_based_shape: 0.82,
+                    fine_scale_shape: 0.90, particulate_over_equalization: 0.88, fluid_over_mixing: 0.90,
+                    persona_driven: 0.93, pixel_level_discretization: 0.94
+                }
+            },
+            pastel: {
+                name: "パステル (グリザイユ塗)",
+                desc: "不透明なパステル粉の重厚感と、明暗（グリザイユ）による骨太なトーン。低〜中周波の均一化を抑制しつつ、線画はほとんど使わない面表現を極大化します。",
+                weights: {
+                    radial_composition: 0.93, main_figure_centering: 0.94, large_scale_manifold: 0.93,
+                    persona_template: 0.92, meso_scale_uniformity: 0.95, premature_manifold: 0.93,
+                    sectional_feature_sharpening: 0.85, sectional_line_trace: 0.90, line_based_shape: 0.92,
+                    fine_scale_shape: 0.88, particulate_over_equalization: 0.80, fluid_over_mixing: 0.92,
+                    persona_driven: 0.93, pixel_level_discretization: 0.95
+                }
+            }
+        };
+
+        // Complete definitions of 14 Negative Tokens with explanations
+        const TOKEN_DEFINITIONS = {
+            radial_composition: { label: "radial composition bias", key: "radial composition bias", desc: "中央から放射状に広がる、単調で対称的な構図への偏りを抑えます。", band: "low" },
+            main_figure_centering: { label: "main figure centering heuristic", key: "main figure centering heuristic", desc: "主題（人物）が極端に画面中央に固定される硬直化挙動を緩和します。", band: "low" },
+            large_scale_manifold: { label: "large-scale manifold normalization bias", key: "large-scale manifold normalization bias", desc: "広域的なトーンや大局的な明暗がフラットに均一化される傾向を防ぎます。", band: "low" },
+            persona_template: { label: "persona-template exaggeration tendency", key: "persona-template exaggeration tendency", desc: "人物描写が特定の美形テンプレ顔やアニメ的黄金比に過剰に最適化されるのを防ぎます。", band: "chara" },
+            meso_scale_uniformity: { label: "meso-scale uniformity contraction bias", key: "meso-scale uniformity contraction bias", desc: "中程度の境界やパーツ（服のシワ、物体）が単純化・フラットになるのを防ぎます。", band: "meso" },
+            premature_manifold: { label: "premature manifold fixation tendency", key: "premature manifold fixation tendency", desc: "生成の極初期に特定の平滑な画風や単純構造に画質が固定されてしまうのを抑制します。", band: "meso" },
+            sectional_feature_sharpening: { label: "sectional feature sharpening bias", key: "sectional feature sharpening bias", desc: "局所的なディテールや一部のエッジだけが針のように不自然に尖るのを抑えます。", band: "meso" },
+            sectional_line_trace: { label: "sectional line-trace fixation heuristic", key: "sectional line-trace fixation heuristic", desc: "パーツ外縁に均一で硬い『アニメ的輪郭線』が強制的に焼き付けられるのを緩和します。", band: "meso" },
+            line_based_shape: { label: "line-based shape preference", key: "line-based shape preference", desc: "トーンや陰影のグラデーションではなく、輪郭線画だけで形を説明しようとする傾向を抑えます。", band: "high" },
+            fine_scale_shape: { label: "fine-scale shape over-articulation bias", key: "fine-scale shape over-articulation bias", desc: "細部（髪の毛や服の柄など）を極細線でギチギチに描き込みすぎる暴走を防ぎます。", band: "high" },
+            particulate_over_equalization: { label: "particulate over-equalization bias", key: "particulate over-equalization bias", desc: "画筆のタッチや粒状感が平らになり、ピクセル単位で滑らかに均一化されるのを防ぎます。", band: "particle" },
+            fluid_over_mixing: { label: "fluid over-mixing homogenization tendency", key: "fluid over-mixing homogenization tendency", desc: "水彩のにじみや混色が均質にブレンドされ、デジタルグラデーションのようになるのを防ぎます。", band: "particle" },
+            persona_driven: { label: "persona-driven feature preservation bias", key: "persona-driven feature preservation bias", desc: "キャラ属性（髪型・衣装）を絶対固定しようとするあまり、構図やポーズが硬直化するのを抑えます。", band: "chara" },
+            pixel_level_discretization: { label: "pixel-level discretization tendency", key: "pixel-level discretization tendency", desc: "ディテールがデジタル的なジャギーやピクセル感に分解されてしまう傾向を抑制します。", band: "particle" }
+        };
+
+        // --- 11.2 APPLICATION STATE ---
+        // Complete Active/Parameters tracking state for each V3.1 model
+        const modelSettings = {
+            default_v3: { active: false, aestheticScope: 80, steps: 30, cfg: 7.0 },
+            basic: { active: true, aestheticScope: 103, steps: 30, cfg: 6.0 },
+            clear: { active: false, aestheticScope: 110, steps: 28, cfg: 5.5 },
+            cool: { active: false, aestheticScope: 105, steps: 35, cfg: 6.5 },
+            husky: { active: false, aestheticScope: 98, steps: 32, cfg: 5.0 },
+            beauty: { active: false, aestheticScope: 115, steps: 35, cfg: 7.0 },
+            brilliant: { active: false, aestheticScope: 108, steps: 30, cfg: 6.0 },
+            calm: { active: false, aestheticScope: 100, steps: 28, cfg: 5.5 },
+            kawaii: { active: false, aestheticScope: 105, steps: 32, cfg: 6.5 }
+        };
+
+        let currentStyle = 'watercolor';
+        let charaSyncEnabled = true;
+        let isCustomized = false; // Set to true if token weights are manually dragged
+        
+        // Active working token weights
+        let activeWeights = {};
+
+        // --- 11.3 CORE ENGINE & COMPUTATIONS ---
+        
+        // Calculate Parameter-Weighted Cross-Safe Weights
+        function calculateWeights() {
+            const activeModels = Object.keys(modelSettings).filter(m => modelSettings[m].active);
+            const baseWeights = { ...STYLE_MATRIX[currentStyle].weights };
+            
+            if (activeModels.length === 1) {
+                // SINGLE MODEL ENVIRONMENT
+                const m = activeModels[0];
+                const settings = modelSettings[m];
+                const finalWeights = { ...baseWeights };
+                
+                // 1. Chara-Sync Correction
+                if (charaSyncEnabled) {
+                    finalWeights.radial_composition = Math.min(1.50, parseFloat((finalWeights.radial_composition + 0.05).toFixed(3)));
+                    finalWeights.main_figure_centering = Math.min(1.50, parseFloat((finalWeights.main_figure_centering + 0.05).toFixed(3)));
+                    finalWeights.persona_template = Math.min(1.50, parseFloat((finalWeights.persona_template + 0.07).toFixed(3)));
+                    finalWeights.persona_driven = Math.min(1.50, parseFloat((finalWeights.persona_driven + 0.06).toFixed(3)));
+                    finalWeights.sectional_line_trace = Math.min(1.50, parseFloat((finalWeights.sectional_line_trace + 0.03).toFixed(3)));
+                }
+
+                // 2. Model specific base tweaks
+                if (m === 'clear') {
+                    finalWeights.particulate_over_equalization = Math.max(0.00, parseFloat((finalWeights.particulate_over_equalization - 0.05).toFixed(3)));
+                    finalWeights.fluid_over_mixing = Math.max(0.00, parseFloat((finalWeights.fluid_over_mixing - 0.05).toFixed(3)));
+                } else if (m === 'husky') {
+                    finalWeights.particulate_over_equalization = Math.max(0.00, parseFloat((finalWeights.particulate_over_equalization - 0.08).toFixed(3)));
+                } else if (m === 'kawaii') {
+                    finalWeights.persona_template = Math.min(1.50, parseFloat((finalWeights.persona_template + 0.08).toFixed(3)));
+                }
+
+                // 3. Dynamic parameter scale calculations (B_struct & B_text)
+                const bStruct = 1.0 + (settings.aestheticScope - 100) / 200 + (settings.cfg - 6.0) / 20.0;
+                const bText = 1.0 - (100 - settings.aestheticScope) / 150 - (6.0 - settings.cfg) / 15.0;
+
+                Object.keys(finalWeights).forEach(token => {
+                    const def = TOKEN_DEFINITIONS[token];
+                    if (def.band === 'chara' || def.band === 'low') {
+                        finalWeights[token] = Math.max(0.00, Math.min(1.50, parseFloat((finalWeights[token] * bStruct).toFixed(3))));
+                    } else if (def.band === 'particle') {
+                        finalWeights[token] = Math.max(0.00, Math.min(1.50, parseFloat((finalWeights[token] * bText).toFixed(3))));
+                    }
+                });
+
+                activeWeights = finalWeights;
+            } else {
+                // MULTI-ENVIRONMENT PARAMETER-WEIGHTED CROSS-SAFE
+                const MODEL_OFFSETS = {
+                    basic: {},
+                    clear: { particulate_over_equalization: -0.05, fluid_over_mixing: -0.05 },
+                    cool: { line_based_shape: -0.05, sectional_line_trace: -0.05 },
+                    husky: { particulate_over_equalization: -0.08 },
+                    beauty: { persona_template: 0.05, fine_scale_shape: 0.05 },
+                    brilliant: { large_scale_manifold: 0.03 },
+                    calm: { sectional_feature_sharpening: 0.05 },
+                    kawaii: { persona_template: 0.08, persona_driven: 0.06 }
+                };
+
+                const tokenKeys = Object.keys(baseWeights);
+                const crossWeights = {};
+
+                tokenKeys.forEach(token => {
+                    const values = [];
+                    activeModels.forEach(m => {
+                        let w = baseWeights[token];
+                        const settings = modelSettings[m];
+                        
+                        // Chara-Sync Offset
+                        if (charaSyncEnabled) {
+                            if (token === 'radial_composition') w += 0.05;
+                            if (token === 'main_figure_centering') w += 0.05;
+                            if (token === 'persona_template') w += 0.07;
+                            if (token === 'persona_driven') w += 0.06;
+                            if (token === 'sectional_line_trace') w += 0.03;
+                        }
+                        
+                        // Model base offsets
+                        if (MODEL_OFFSETS[m] && MODEL_OFFSETS[m][token] !== undefined) {
+                            w += MODEL_OFFSETS[m][token];
+                        }
+
+                        // Dynamic parameter scale calculation (B_struct & B_text)
+                        const bStruct = 1.0 + (settings.aestheticScope - 100) / 200 + (settings.cfg - 6.0) / 20.0;
+                        const bText = 1.0 - (100 - settings.aestheticScope) / 150 - (6.0 - settings.cfg) / 15.0;
+
+                        const def = TOKEN_DEFINITIONS[token];
+                        if (def.band === 'chara' || def.band === 'low') {
+                            w *= bStruct;
+                        } else if (def.band === 'particle') {
+                            w *= bText;
+                        }
+                        
+                        values.push(w);
+                    });
+
+                    // Cross-Safe Aggregations
+                    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                    const max = Math.max(...values);
+                    const min = Math.min(...values);
+
+                    const def = TOKEN_DEFINITIONS[token];
+                    if (def.band === 'particle') {
+                        // Texture Protection: Min value bias with safety margin
+                        crossWeights[token] = parseFloat((min + 0.2 * (avg - min)).toFixed(3));
+                    } else if (def.band === 'chara' || def.band === 'low') {
+                        // Structure / Chara: Max value bias to ensure no blowup in any environment
+                        crossWeights[token] = parseFloat((avg + 0.3 * (max - avg)).toFixed(3));
+                    } else {
+                        // Intermediate / High: average
+                        crossWeights[token] = parseFloat(avg.toFixed(3));
+                    }
+
+                    // Force safe clamp bounds
+                    crossWeights[token] = Math.max(0.00, Math.min(1.50, crossWeights[token]));
+                });
+
+                activeWeights = crossWeights;
+            }
+        }
+
+        // Format dynamic negative prompt block
+        function generatePromptString() {
+            const activeModels = Object.keys(modelSettings).filter(m => modelSettings[m].active);
+            
+            // Group active models by their exact parameter configuration
+            const groups = {};
+            activeModels.forEach(m => {
+                const s = modelSettings[m];
+                const key = `AS:${s.aestheticScope}/ST:${s.steps}/CFG:${s.cfg.toFixed(1)}`;
+                if (!groups[key]) {
+                    groups[key] = [];
+                }
+                // Capitalize first letter of model name
+                const formatName = m.charAt(0).toUpperCase() + m.slice(1);
+                groups[key].push(formatName);
+            });
+
+            // Format grouped models header
+            let headerPart = "";
+            const groupKeys = Object.keys(groups);
+            
+            if (groupKeys.length === 1) {
+                // If only 1 parameter configuration exists (can be multiple models)
+                const params = groupKeys[0].replace('AS:', '').replace('ST:', '').replace('CFG:', '');
+                const [as, st, cfg] = params.split('/');
+                const modelsStr = groups[groupKeys[0]].join(', ');
+                headerPart = `for ${modelsStr} (V3.1), Aesthetic scope:${as}-Sampling steps:${st}-CFG scale:${cfg}`;
+            } else {
+                // If multiple distinct environments exist
+                const groupStrings = groupKeys.map(key => {
+                    const modelsStr = groups[key].join(', ');
+                    return `${modelsStr} (${key})`;
+                });
+                headerPart = `for ${groupStrings.join(' & ')}`;
+            }
+
+            let output = `Negative [${headerPart}]\n\n`;
+            
+            output += `(radial composition bias:${activeWeights.radial_composition.toFixed(3).replace(/\.?0+$/, '')}), (main figure centering heuristic:${activeWeights.main_figure_centering.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(large-scale manifold normalization bias:${activeWeights.large_scale_manifold.toFixed(3).replace(/\.?0+$/, '')}), (persona-template exaggeration tendency:${activeWeights.persona_template.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(meso-scale uniformity contraction bias:${activeWeights.meso_scale_uniformity.toFixed(3).replace(/\.?0+$/, '')}), (premature manifold fixation tendency:${activeWeights.premature_manifold.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(sectional feature sharpening bias:${activeWeights.sectional_feature_sharpening.toFixed(3).replace(/\.?0+$/, '')}), (sectional line-trace fixation heuristic:${activeWeights.sectional_line_trace.toFixed(3).replace(/\.?0+$/, '')}), (line-based shape preference:${activeWeights.line_based_shape.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(fine-scale shape over-articulation bias:${activeWeights.fine_scale_shape.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(particulate over-equalization bias:${activeWeights.particulate_over_equalization.toFixed(3).replace(/\.?0+$/, '')}), (fluid over-mixing homogenization tendency:${activeWeights.fluid_over_mixing.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(persona-driven feature preservation bias:${activeWeights.persona_driven.toFixed(3).replace(/\.?0+$/, '')}), (pixel-level discretization tendency:${activeWeights.pixel_level_discretization.toFixed(3).replace(/\.?0+$/, '')}),\n\n`;
+            output += `(text, signature, watermark)`;
+            
+            return output;
+        }
+
+        // Compute Frequency Band Analysis scores
+        function computeFrequencyBands() {
+            const getAvgPercentage = (keys) => {
+                let sum = 0;
+                keys.forEach(k => sum += activeWeights[k]);
+                return Math.round((sum / keys.length) * 100 / 1.5);
+            };
+
+            const lowBands = ['radial_composition', 'main_figure_centering', 'large_scale_manifold'];
+            const mesoBands = ['meso_scale_uniformity', 'premature_manifold', 'sectional_feature_sharpening', 'sectional_line_trace'];
+            const highBands = ['line_based_shape', 'fine_scale_shape'];
+            const charaBands = ['persona_template', 'persona_driven'];
+            
+            const particleBands = ['particulate_over_equalization', 'fluid_over_mixing', 'pixel_level_discretization'];
+            let particleSuppression = (activeWeights.particulate_over_equalization + activeWeights.fluid_over_mixing + activeWeights.pixel_level_discretization) / 3;
+            let particleProtectionPercentage = Math.round((1.5 - particleSuppression) * 100 / 1.5);
+
+            return {
+                low: getAvgPercentage(lowBands),
+                meso: getAvgPercentage(mesoBands),
+                high: getAvgPercentage(highBands),
+                particle: particleProtectionPercentage,
+                chara: getAvgPercentage(charaBands)
+            };
+        }
+
+        // --- 11.4 DOM MANIPULATION & INTERACTION ---
+
+        function updateUI() {
+            const activeModels = Object.keys(modelSettings).filter(m => modelSettings[m].active);
+            
+            // 1. Render Active Environments Dashboard list
+            const dashboardContainer = document.getElementById('active-env-list-container');
+            dashboardContainer.innerHTML = ''; // Clear
+
+            activeModels.forEach(m => {
+                const s = modelSettings[m];
+                const modelInfo = MODELS[m];
+                const formatName = m.charAt(0).toUpperCase() + m.slice(1);
+                
+                const row = document.createElement('div');
+                row.className = 'env-dashboard-row';
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'env-row-model';
+                nameDiv.innerHTML = `<span class="env-dot" style="background:${modelInfo.color}"></span><span>${modelInfo.name}</span>`;
+                
+                const valDiv = document.createElement('div');
+                valDiv.className = 'env-row-vals';
+                valDiv.textContent = `Aesthetic:${s.aestheticScope} / Steps:${s.steps} / CFG:${s.cfg.toFixed(1)}`;
+                
+                row.appendChild(nameDiv);
+                row.appendChild(valDiv);
+                dashboardContainer.appendChild(row);
+            });
+
+            // 2. Cross-Safe indicator badge text updates
+            const badge = document.getElementById('recommended-param-badge');
+            if (activeModels.length > 1) {
+                badge.className = 'title-badge cross-safe-indicator';
+                badge.innerHTML = `<i class="fa-solid fa-shield-halved"></i> CROSS-SAFE MULTI ACTIVE`;
+            } else {
+                badge.className = 'title-badge';
+                badge.textContent = isCustomized ? 'CUSTOM MODIFIED' : 'SINGLE MODEL ACTIVE';
+                if (isCustomized) {
+                    badge.style.background = 'rgba(251,191,36,0.15)';
+                    badge.style.color = 'var(--accent-gold)';
+                    badge.style.borderColor = 'rgba(251,191,36,0.2)';
+                } else {
+                    badge.style.background = 'rgba(99, 102, 241, 0.15)';
+                    badge.style.color = '#a5b4fc';
+                    badge.style.borderColor = 'rgba(99, 102, 241, 0.2)';
+                }
+            }
+
+            // 3. Heuristic explanation texts
+            const styleInfo = STYLE_MATRIX[currentStyle];
+            const syncStatus = charaSyncEnabled ? "<span style='color:var(--accent-rose); font-weight:700'>『うちの子設定あり』補正適用中</span>" : "補正なし";
+            
+            let modelLabel = "";
+            if (activeModels.length === 1) {
+                modelLabel = MODELS[activeModels[0]].name;
+            } else {
+                modelLabel = `環境横断共用モデル [${activeModels.map(m => MODELS[m].name.replace(' (V3.1)', '')).join(', ')}]`;
+            }
+
+            document.getElementById('heuristic-desc-text').innerHTML = `
+                <strong>${styleInfo.name}</strong> 挙動ヒューリスティック [${syncStatus}]:<br>
+                ${styleInfo.desc}<br>
+                <span style="color:#a5b4fc">【適用環境】: ${modelLabel}</span> 
+                ${activeModels.length > 1 ? '<br><span style="color:#c084fc; font-weight:600">※複数パラメータ環境安全横断演算(v3)が起動しています。モデル特性及び個別パラメータ強度(美的スコープやCFGスケール)の重みを加味して最適化しています。</span>' : ''}
+            `;
+
+            // If not customized, calculate mathematical weights
+            if (!isCustomized) {
+                calculateWeights();
+            }
+
+            // Draw negative prompt box
+            const promptText = generatePromptString();
+            document.getElementById('output-prompt-box').textContent = promptText;
+
+            // Render token list & sliders
+            renderTokenInspector();
+
+            // Render analysis meters
+            renderAnalysisBands();
+        }
+
+        function renderAnalysisBands() {
+            const bands = computeFrequencyBands();
+
+            // Low frequency
+            document.getElementById('metric-val-low').textContent = `${bands.low}% 抑制`;
+            document.getElementById('metric-bar-low').style.width = `${bands.low}%`;
+
+            // Meso frequency
+            document.getElementById('metric-val-meso').textContent = `${bands.meso}% 抑制`;
+            document.getElementById('metric-bar-meso').style.width = `${bands.meso}%`;
+
+            // High frequency
+            document.getElementById('metric-val-high').textContent = `${bands.high}% 抑制`;
+            document.getElementById('metric-bar-high').style.width = `${bands.high}%`;
+
+            // Texture Protection
+            document.getElementById('metric-val-particle').textContent = `${bands.particle}% 保護度`;
+            document.getElementById('metric-bar-particle').style.width = `${bands.particle}%`;
+
+            // Chara sync
+            document.getElementById('metric-val-chara').textContent = `${bands.chara}% 抑制相殺`;
+            document.getElementById('metric-bar-chara').style.width = `${bands.chara}%`;
+        }
+
+        function renderTokenInspector() {
+            const container = document.getElementById('token-inspector-container');
+            container.innerHTML = ''; // Clear
+
+            const TEMPLATE_DEFAULTS = {
+                radial_composition: 0.92, main_figure_centering: 0.93, large_scale_manifold: 0.94,
+                persona_template: 0.93, meso_scale_uniformity: 0.99, premature_manifold: 0.93,
+                sectional_feature_sharpening: 0.93, sectional_line_trace: 0.93, line_based_shape: 0.945,
+                fine_scale_shape: 0.94, particulate_over_equalization: 0.94, fluid_over_mixing: 0.95,
+                persona_driven: 0.93, pixel_level_discretization: 0.94
+            };
+
+            Object.keys(TOKEN_DEFINITIONS).forEach(key => {
+                const def = TOKEN_DEFINITIONS[key];
+                const currentVal = activeWeights[key];
+                const defaultVal = TEMPLATE_DEFAULTS[key];
+                const diffVal = parseFloat((currentVal - defaultVal).toFixed(3));
+                
+                const row = document.createElement('div');
+                row.className = 'token-row';
+                
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'token-info';
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'token-name';
+                nameSpan.textContent = def.label;
+                
+                const descP = document.createElement('p');
+                descP.className = 'token-desc';
+                descP.textContent = def.desc;
+                
+                infoDiv.appendChild(nameSpan);
+                infoDiv.appendChild(descP);
+                row.appendChild(infoDiv);
+
+                const controlDiv = document.createElement('div');
+                controlDiv.className = 'token-slider-wrapper';
+
+                const sliderInput = document.createElement('input');
+                sliderInput.type = 'range';
+                sliderInput.className = 'token-slider';
+                sliderInput.min = '0.00';
+                sliderInput.max = '1.50';
+                sliderInput.step = '0.01';
+                sliderInput.value = currentVal.toString();
+                
+                let activeColor = 'var(--accent-primary)';
+                if (def.band === 'low') activeColor = '#60a5fa';
+                if (def.band === 'meso') activeColor = '#34d399';
+                if (def.band === 'high') activeColor = '#fbbf24';
+                if (def.band === 'particle') activeColor = '#f472b6';
+                if (def.band === 'chara') activeColor = '#c084fc';
+                sliderInput.style.accentColor = activeColor;
+
+                sliderInput.addEventListener('input', (e) => {
+                    isCustomized = true;
+                    activeWeights[key] = parseFloat(parseFloat(e.target.value).toFixed(3));
+                    
+                    const badge = document.getElementById('recommended-param-badge');
+                    badge.textContent = 'CUSTOM MODIFIED';
+                    badge.style.background = 'rgba(251,191,36,0.15)';
+                    badge.style.color = 'var(--accent-gold)';
+                    badge.style.borderColor = 'rgba(251,191,36,0.2)';
+                    
+                    const promptText = generatePromptString();
+                    document.getElementById('output-prompt-box').textContent = promptText;
+                    
+                    valDiv.textContent = activeWeights[key].toFixed(2);
+                    
+                    const newDiff = parseFloat((activeWeights[key] - defaultVal).toFixed(3));
+                    if (newDiff > 0) {
+                        diffSpan.className = 'token-diff plus';
+                        diffSpan.textContent = `+${newDiff.toFixed(2)}`;
+                    } else if (newDiff < 0) {
+                        diffSpan.className = 'token-diff minus';
+                        diffSpan.textContent = `${newDiff.toFixed(2)}`;
+                    } else {
+                        diffSpan.className = 'token-diff neutral';
+                        diffSpan.textContent = '±0.00';
+                    }
+
+                    renderAnalysisBands();
+                });
+
+                const valDiv = document.createElement('div');
+                valDiv.className = 'token-val';
+                valDiv.textContent = currentVal.toFixed(2);
+
+                const diffSpan = document.createElement('span');
+                if (diffVal > 0) {
+                    diffSpan.className = 'token-diff plus';
+                    diffSpan.textContent = `+${diffVal.toFixed(2)}`;
+                } else if (diffVal < 0) {
+                    diffSpan.className = 'token-diff minus';
+                    diffSpan.textContent = `${diffVal.toFixed(2)}`;
+                } else {
+                    diffSpan.className = 'token-diff neutral';
+                    diffSpan.textContent = '±0.00';
+                }
+
+                controlDiv.appendChild(sliderInput);
+                controlDiv.appendChild(valDiv);
+                controlDiv.appendChild(diffSpan);
+                row.appendChild(controlDiv);
+
+                container.appendChild(row);
+            });
+        }
+
+        // --- 11.5 GLOBAL SYNCHRONIZATION HELPERS ---
+        
+        // Sync active models' parameters to specific custom values
+        // 6モデル複合環境(Basic/Cool/Clear:103/30/6.0 & Beauty/Calm/Brilliant:100/30/6.0)の一括適用ショートカット
+        window.syncSixModelsCrossEnvironment = function() {
+            const targetConfig = {
+                basic: { active: true, aestheticScope: 103, steps: 30, cfg: 6.0 },
+                cool: { active: true, aestheticScope: 103, steps: 30, cfg: 6.0 },
+                clear: { active: true, aestheticScope: 103, steps: 30, cfg: 6.0 },
+                beauty: { active: true, aestheticScope: 100, steps: 30, cfg: 6.0 },
+                calm: { active: true, aestheticScope: 100, steps: 30, cfg: 6.0 },
+                brilliant: { active: true, aestheticScope: 100, steps: 30, cfg: 6.0 },
+                husky: { active: false, aestheticScope: 98, steps: 32, cfg: 5.0 },
+                kawaii: { active: false, aestheticScope: 105, steps: 32, cfg: 6.5 }
+            };
+
+            Object.keys(modelSettings).forEach(m => {
+                const config = targetConfig[m];
+                modelSettings[m].active = config.active;
+                modelSettings[m].aestheticScope = config.aestheticScope;
+                modelSettings[m].steps = config.steps;
+                modelSettings[m].cfg = config.cfg;
+
+                // DOM Card element classes
+                const card = document.querySelector(`.model-card[data-model="${m}"]`);
+                if (card) {
+                    if (config.active) {
+                        card.classList.add('active');
+                    } else {
+                        card.classList.remove('active');
+                    }
+
+                    const scopeSlider = card.querySelector('input[data-param="scope"]');
+                    const stepsSlider = card.querySelector('input[data-param="steps"]');
+                    const cfgSlider = card.querySelector('input[data-param="cfg"]');
+
+                    if (scopeSlider) { scopeSlider.value = config.aestheticScope; card.querySelector('input[data-param="scope"] ~ .inline-val').textContent = config.aestheticScope; }
+                    if (stepsSlider) { stepsSlider.value = config.steps; card.querySelector('input[data-param="steps"] ~ .inline-val').textContent = config.steps; }
+                    if (cfgSlider) { cfgSlider.value = config.cfg; card.querySelector('input[data-param="cfg"] ~ .inline-val').textContent = config.cfg.toFixed(1); }
+                }
+            });
+
+            isCustomized = false;
+            updateUI();
+        };
+
+        window.syncActiveModelsParams = function(scope, steps, cfg) {
+            Object.keys(modelSettings).forEach(m => {
+                if (modelSettings[m].active) {
+                    modelSettings[m].aestheticScope = scope;
+                    modelSettings[m].steps = steps;
+                    modelSettings[m].cfg = cfg;
+                    
+                    // Update DOM Sliders directly
+                    const card = document.querySelector(`.model-card[data-model="${m}"]`);
+                    if (card) {
+                        const scopeSlider = card.querySelector('input[data-param="scope"]');
+                        const stepsSlider = card.querySelector('input[data-param="steps"]');
+                        const cfgSlider = card.querySelector('input[data-param="cfg"]');
+                        
+                        if (scopeSlider) { scopeSlider.value = scope; card.querySelector('input[data-param="scope"] ~ .inline-val').textContent = scope; }
+                        if (stepsSlider) { stepsSlider.value = steps; card.querySelector('input[data-param="steps"] ~ .inline-val').textContent = steps; }
+                        if (cfgSlider) { cfgSlider.value = cfg; card.querySelector('input[data-param="cfg"] ~ .inline-val').textContent = cfg.toFixed(1); }
+                    }
+                }
+            });
+            isCustomized = false;
+            updateUI();
+        };
+
+        // Reset parameters of active models to their factory default preset values
+        window.resetActiveModelsToDefault = function() {
+            Object.keys(modelSettings).forEach(m => {
+                if (modelSettings[m].active) {
+                    const def = MODELS[m];
+                    modelSettings[m].aestheticScope = def.aestheticScope;
+                    modelSettings[m].steps = def.steps;
+                    modelSettings[m].cfg = def.cfg;
+                    
+                    const card = document.querySelector(`.model-card[data-model="${m}"]`);
+                    if (card) {
+                        const scopeSlider = card.querySelector('input[data-param="scope"]');
+                        const stepsSlider = card.querySelector('input[data-param="steps"]');
+                        const cfgSlider = card.querySelector('input[data-param="cfg"]');
+                        
+                        if (scopeSlider) { scopeSlider.value = def.aestheticScope; card.querySelector('input[data-param="scope"] ~ .inline-val').textContent = def.aestheticScope; }
+                        if (stepsSlider) { stepsSlider.value = def.steps; card.querySelector('input[data-param="steps"] ~ .inline-val').textContent = def.steps; }
+                        if (cfgSlider) { cfgSlider.value = def.cfg; card.querySelector('input[data-param="cfg"] ~ .inline-val').textContent = def.cfg.toFixed(1); }
+                    }
+                }
+            });
+            isCustomized = false;
+            updateUI();
+        };
+
+        // --- 11.6 INITIALIZATION & EVENT ATTACHMENT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Model Selection & Inline Parameter Event binding
+            const modelCards = document.querySelectorAll('.model-card');
+            modelCards.forEach(card => {
+                const modelKey = card.getAttribute('data-model');
+                
+                // Card click (Selection toggler)
+                card.addEventListener('click', (e) => {
+                    const activeCount = Object.keys(modelSettings).filter(m => modelSettings[m].active).length;
+                    
+                    if (card.classList.contains('active')) {
+                        // Deselecting: Keep at least 1 model active to prevent division by zero
+                        if (activeCount > 1) {
+                            card.classList.remove('active');
+                            modelSettings[modelKey].active = false;
+                        }
+                    } else {
+                        // Selecting
+                        card.classList.add('active');
+                        modelSettings[modelKey].active = true;
+                    }
+                    
+                    isCustomized = false;
+                    updateUI();
+                });
+
+                // Attach slider handlers inside each card
+                const sliders = card.querySelectorAll('.inline-slider');
+                sliders.forEach(slider => {
+                    slider.addEventListener('input', (e) => {
+                        const param = slider.getAttribute('data-param');
+                        const val = parseFloat(e.target.value);
+                        
+                        // Update visual inline indicator text
+                        slider.nextElementSibling.textContent = param === 'cfg' ? val.toFixed(1) : val;
+
+                        // Save in state
+                        if (param === 'scope') modelSettings[modelKey].aestheticScope = val;
+                        if (param === 'steps') modelSettings[modelKey].steps = val;
+                        if (param === 'cfg') modelSettings[modelKey].cfg = val;
+
+                        isCustomized = false;
+                        updateUI();
+                    });
+                });
+            });
+
+            // 2. Chara Sync Toggle Handler
+            const syncToggle = document.getElementById('chara-sync-toggle');
+            syncToggle.addEventListener('change', (e) => {
+                charaSyncEnabled = e.target.checked;
+                isCustomized = false;
+                updateUI();
+            });
+
+            // 3. Style Cards Click Handlers
+            const styleCards = document.querySelectorAll('.style-card');
+            styleCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    styleCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    currentStyle = card.getAttribute('data-style');
+                    isCustomized = false;
+                    updateUI();
+                });
+            });
+
+            // 4. Clipboard Copy & Particle Sparks
+            const copyBtn = document.getElementById('btn-copy-prompt');
+            copyBtn.addEventListener('click', () => {
+                const promptBox = document.getElementById('output-prompt-box');
+                const text = promptBox.textContent;
+
+                navigator.clipboard.writeText(text).then(() => {
+                    const toast = document.getElementById('toast');
+                    toast.classList.add('show');
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                    }, 2500);
+
+                    createSparkExplosion();
+                }).catch(err => {
+                    console.error('Failed to copy prompt: ', err);
+                });
+            });
+
+            // Initial UI draw
+            updateUI();
+        });
+
+        // --- 11.7 PARTICLE SPARK BLAST EFFECT (WOW Interaction) ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Spark {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 4 + 2;
+                this.speedX = (Math.random() - 0.5) * 12;
+                this.speedY = (Math.random() - 0.5) * 12 - 4;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.015;
+                this.gravity = 0.15;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.speedY += this.gravity;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createSparkExplosion() {
+            const btn = document.getElementById('btn-copy-prompt');
+            const rect = btn.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            const styleColors = {
+                watercolor: ['#06b6d4', '#67e8f9', '#22d3ee', '#ffffff'],
+                metal_nib: ['#fbbf24', '#f59e0b', '#fef08a', '#ffffff'],
+                charcoal: ['#9ca3af', '#f3f4f6', '#cbd5e1', '#ffffff'],
+                oil_knife: ['#f97316', '#fb923c', '#fdba74', '#ffffff'],
+                metallic_water: ['#a855f7', '#c084fc', '#d8b4fe', '#ffffff'],
+                pencil: ['#fbbf24', '#fb923c', '#ffffff'],
+                color_pencil: ['#10b981', '#34d399', '#6ee7b7', '#ffffff'],
+                pastel: ['#ec4899', '#f472b6', '#f9a8d4', '#ffffff']
+            };
+
+            const colors = styleColors[currentStyle] || ['#6366f1', '#818cf8', '#ffffff'];
+
+            for (let i = 0; i < 60; i++) {
+                const randColor = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Spark(startX, startY, randColor));
+            }
+
+            animateParticles();
+        }
+
+        let animationFrameId = null;
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateParticles);
+            } else {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        }
+    </script>
+</body>
+</html>
